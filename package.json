@@ -3,7 +3,10 @@
   "version": "1.0.4",
   "main": "index.js",
   "types": "index.d.ts",
-  "repository": "SimenB/collect-v8-coverage",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SimenB/collect-v8-coverage.git"
+  },
   "files": [
     "CHANGELOG.md",
     "index.js",
