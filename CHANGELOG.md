@@ -1,3 +1,9 @@
+## [1.0.4](https://github.com/SimenB/collect-v8-coverage/compare/v1.0.3...v1.0.4) (2026-12-22)
+
+### Bug Fixes
+
+* collect garbage before starting precise coverage ([#395](https://github.com/SimenB/collect-v8-coverage/issues/395)) ([5ee3e7e](https://github.com/SimenB/collect-v8-coverage/commit/5ee3e7e17bf009f4602911b32c80f7d8e666e43c)), references [nodejs/node#44364](https://github.com/nodejs/node/issues/44364)
+
 ## [1.0.3](https://github.com/SimenB/collect-v8-coverage/compare/v1.0.2...v1.0.3) (2025-10-15)
 
 
