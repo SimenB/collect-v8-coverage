@@ -2,6 +2,7 @@
 
 const { Session } = require('inspector');
 const { promisify } = require('util');
+const { setFlagsFromString } = require('v8');
 
 class CoverageInstrumenter {
   constructor() {
@@ -11,13 +12,17 @@ class CoverageInstrumenter {
   }
 
   async startInstrumenting() {
+    // V8 reuses the compiled code of a source it has already seen, but stopping
+    // precise coverage removes that code's block counters. Without this, a file
+    // that is compiled again after the first run can lose its branch coverage.
+    // It stays off, since code compiled between two runs has the same problem.
+    setFlagsFromString('--no-compilation-cache');
+
     this.session.connect();
 
     // Collect the previous test file's garbage first, or starting precise
     // coverage holds it forever: https://github.com/nodejs/node/issues/44364
     await this.postSession('HeapProfiler.collectGarbage');
-
-    await this.postSession('Debugger.enable');
 
     await this.postSession('Profiler.enable');
 
@@ -35,8 +40,6 @@ class CoverageInstrumenter {
     await this.postSession('Profiler.stopPreciseCoverage');
 
     await this.postSession('Profiler.disable');
-
-    await this.postSession('Debugger.disable');
 
     // When using networked filesystems on Windows, v8 sometimes returns URLs
     // of the form file:////<host>/path. These URLs are not well understood
