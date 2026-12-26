@@ -15,7 +15,8 @@ class CoverageInstrumenter {
     // V8 reuses the compiled code of a source it has already seen, but stopping
     // precise coverage removes that code's block counters. Without this, a file
     // that is compiled again after the first run can lose its branch coverage.
-    // It stays off, since code compiled between two runs has the same problem.
+    // It stays off, since the flag applies to the whole process: turning it back
+    // on would affect other worker threads that are still collecting coverage.
     setFlagsFromString('--no-compilation-cache');
 
     this.session.connect();
