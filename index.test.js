@@ -70,3 +70,21 @@ test('reports the branches of code loaded between two runs', async () => {
   assert.match(second.unusedCode, /'one'/);
   assert.doesNotMatch(second.unusedCode, /'two'/);
 });
+
+test('compiles from the cache again after collecting', async () => {
+  const largeSource = Array.from(
+    { length: 20_000 },
+    (_, i) => `function f${i}(a) { return a + ${i}; }`,
+  ).join('\n');
+  const compileTime = () => {
+    const start = process.hrtime.bigint();
+    new vm.Script(largeSource, { filename: '/large.js' });
+    return Number(process.hrtime.bigint() - start);
+  };
+  await collect('/last.js', () => load('/last.js').pick(1));
+
+  const first = compileTime();
+  const again = Math.min(...Array.from({ length: 5 }, compileTime));
+
+  assert.ok(again < first / 2, `first: ${first} ns, again: ${again} ns`);
+});

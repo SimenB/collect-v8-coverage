@@ -3,6 +3,7 @@
 const { Session } = require('inspector');
 const { promisify } = require('util');
 const { setFlagsFromString } = require('v8');
+const { isMainThread } = require('worker_threads');
 
 class CoverageInstrumenter {
   constructor() {
@@ -15,8 +16,6 @@ class CoverageInstrumenter {
     // V8 reuses the compiled code of a source it has already seen, but stopping
     // precise coverage removes that code's block counters. Without this, a file
     // that is compiled again after the first run can lose its branch coverage.
-    // It stays off, since the flag applies to the whole process: turning it back
-    // on would affect other worker threads that are still collecting coverage.
     setFlagsFromString('--no-compilation-cache');
 
     this.session.connect();
@@ -41,6 +40,12 @@ class CoverageInstrumenter {
     await this.postSession('Profiler.stopPreciseCoverage');
 
     await this.postSession('Profiler.disable');
+
+    // The flag applies to every thread, so a worker thread leaves the cache off:
+    // turning it on could affect others that are still collecting coverage.
+    if (isMainThread) {
+      setFlagsFromString('--compilation-cache');
+    }
 
     // When using networked filesystems on Windows, v8 sometimes returns URLs
     // of the form file:////<host>/path. These URLs are not well understood
