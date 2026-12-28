@@ -46,7 +46,8 @@
     ]
   },
   "scripts": {
-    "prepare": "husky"
+    "prepare": "husky",
+    "test": "node --test"
   },
   "packageManager": "yarn@4.19.0"
 }
